@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EURO PITCH · 유럽 축구 경기 결과 &amp; 득점자</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elevated: #121826;
+      --bg-card: #161e2e;
+      --bg-card-hover: #1b2538;
+      --border: #253047;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --kor: #3b82f6;
+      --kor-soft: rgba(59, 130, 246, 0.16);
+      --uefa: #6366f1;
+      --radius: 14px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, #172036 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .dot.loading {
+      background: var(--amber);
+      animation: pulse 1s infinite;
+    }
+
+    .dot.error {
+      background: var(--red);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Controls Panel */
+    .controls {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .date-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .date-group.dimmed {
+      opacity: 0.55;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #3b4b6b;
+    }
+
+    .btn.primary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn.primary:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    /* Korean Players Button */
+    .btn.kor-btn {
+      background: var(--bg-card);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .btn.kor-btn:hover {
+      background: var(--kor-soft);
+      border-color: rgba(59, 130, 246, 0.8);
+    }
+
+    .btn.kor-btn.active {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      border-color: #60a5fa;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Live Match Button */
+    .btn.live-btn {
+      background: var(--bg-card);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .btn.live-btn:hover {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.7);
+    }
+
+    .btn.live-btn.active {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #ffffff;
+      border-color: #f87171;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.38);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      display: inline-block;
+      animation: pulse 1.1s infinite;
+    }
+
+    .btn.live-btn.active .live-dot {
+      background: #ffffff;
+    }
+
+    input[type="date"],
+    input[type="text"] {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="date"] {
+      color-scheme: dark;
+      font-weight: 600;
+    }
+
+    input[type="date"]:focus,
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .search-live-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      width: 195px;
+    }
+
+    /* Competition Filters */
+    .comp-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comp-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .comp-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      min-width: 78px;
+      padding-top: 7px;
+    }
+
+    .comp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: #3f5075;
+      transform: translateY(-1px);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #061321;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .chip.uefa.active {
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Summary Bar */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+
+    .summary-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-title span.badge-comp {
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .summary-title span.badge-live {
+      font-size: 0.78rem;
+      background: var(--red-soft);
+      color: #fca5a5;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .summary-title span.badge-kor {
+      font-size: 0.78rem;
+      background: var(--kor-soft);
+      color: #93c5fd;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .summary-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .summary-stats strong {
+      color: var(--text);
+    }
+
+    .btn-mini {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* League Group & Match Cards */
+    .league-group {
+      margin-bottom: 24px;
+    }
+
+    .league-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(22, 30, 46, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .league-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .league-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .league-badge.uefa {
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+    }
+
+    .league-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .league-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(490px, 1fr));
+      gap: 12px;
+    }
+
+    .match-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .match-card.has-korean {
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: inset 3px 0 0 #3b82f6;
+    }
+
+    .match-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #3d4f73;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .match-card.has-korean:hover {
+      border-color: #60a5fa;
+    }
+
+    .match-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      flex-shrink: 0;
+    }
+
+    .status-badge.ft {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .status-badge.live {
+      background: var(--red-soft);
+      color: #fca5a5;
+    }
+
+    .status-badge.live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1s infinite;
+    }
+
+    .status-badge.pre {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-badge.postponed {
+      background: var(--amber-soft);
+      color: #fcd34d;
+    }
+
+    .match-scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .team.home {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .team.away {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    .team-logo {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    .team-fallback {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .team-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .team.winner .team-name {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .team.loser .team-name {
+      color: var(--text-muted);
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .score-main {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-main.vs {
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .score-pk {
+      font-size: 0.68rem;
+      color: var(--amber);
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    /* Korean Player Box inside Match Card */
+    .korean-box {
+      background: rgba(30, 58, 138, 0.22);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .korean-box-header {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .korean-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .korean-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    .korean-player-name {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .korean-team-tag {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .lineup-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .lineup-badge.starter {
+      background: var(--green-soft);
+      color: #4ade80;
+    }
+
+    .lineup-badge.bench {
+      background: var(--amber-soft);
+      color: #fbbf24;
+    }
+
+    .lineup-badge.subin {
+      background: var(--accent-soft);
+      color: #38bdf8;
+    }
+
+    .lineup-badge.out {
+      background: rgba(148, 163, 184, 0.14);
+      color: #94a3b8;
+    }
+
+    .lineup-badge.pending {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+    }
+
+    /* Scorers Section inside Card */
+    .scorers-box {
+      border-top: 1px dashed rgba(148, 163, 184, 0.2);
+      padding-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 24px 1fr;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .scorers-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .scorers-col.home {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .scorers-col.away {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .scorer-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      line-height: 1.35;
+    }
+
+    .scorer-name {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .scorer-min {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scorer-tag {
+      font-size: 0.68rem;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .scorer-tag.og {
+      background: var(--red-soft);
+      color: #fca5a5;
+    }
+
+    .scorers-center {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      user-select: none;
+    }
+
+    .no-goals {
+      border-top: 1px dashed rgba(148, 163, 184, 0.16);
+      padding-top: 8px;
+      text-align: center;
+      font-size: 0.77rem;
+      color: var(--text-dim);
+    }
+
+    /* Empty / Loading / Error States */
+    .state-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .state-box .icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .state-box h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    .state-box p {
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(490px, 1fr));
+      gap: 12px;
+    }
+
+    .skeleton-card {
+      height: 132px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, var(--bg-card) 25%, #1e293d 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+      border: 1px solid var(--border);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      padding: 22px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .modal-league {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-header-score {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-section-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .timeline-min {
+      min-width: 44px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-team {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+    }
+
+    .stat-labels {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    .stat-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .stat-bar-home {
+      background: var(--accent);
+    }
+
+    .stat-bar-away {
+      background: #6366f1;
+    }
+
+    @media (max-width: 640px) {
+      .matches-grid,
+      .skeleton-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .match-scoreboard {
+        gap: 8px;
+      }
+
+      .team-name {
+        font-size: 0.86rem;
+      }
+
+      .score-box {
+        min-width: 60px;
+        padding: 5px 7px;
+      }
+
+      .score-main {
+        font-size: 1.08rem;
+      }
+
+      .search-live-group {
+        width: 100%;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">⚽</div>
+        <div>
+          <h1>EURO PITCH</h1>
+          <p>유럽 주요 리그 · 유럽대항전 경기 결과 · 득점자 · 코리안리거</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="pill-info" id="apiStatusPill">
+          <span class="dot loading" id="apiStatusDot"></span>
+          <span id="apiStatusText">실시간 데이터 불러오는 중...</span>
+        </div>
+        <div class="pill-info" id="tzPill">🕒 기준 시간</div>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="top-controls">
+        <div class="date-group" id="dateGroup">
+          <button class="btn" id="prevDayBtn" title="하루 전">◀ 어제</button>
+          <input type="date" id="datePicker" aria-label="날짜 선택" />
+          <button class="btn primary" id="todayBtn">오늘</button>
+          <button class="btn" id="nextDayBtn" title="다음 날">내일 ▶</button>
+        </div>
+
+        <div class="search-live-group">
+          <input
+            type="text"
+            id="teamSearch"
+            class="search-input"
+            placeholder="팀 검색 (예: 뮌헨, Arsenal)"
+            aria-label="팀 검색"
+          />
+          <button class="btn kor-btn" id="korModeBtn" aria-pressed="false">
+            <span>🇰🇷</span>
+            <span id="korModeBtnText">한국인 선수 경기</span>
+          </button>
+          <button class="btn live-btn" id="liveModeBtn" aria-pressed="false">
+            <span class="live-dot"></span>
+            <span id="liveModeBtnText">현재 진행중인 경기</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="comp-section">
+        <div class="comp-row">
+          <div class="comp-label">보기 모드</div>
+          <div class="comp-chips" id="allChipContainer">
+            <button class="chip active" data-league="">🌐 전체 보기 (리그/대회 선택 안 함)</button>
+          </div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-label">유럽대항전</div>
+          <div class="comp-chips" id="uefaChips"></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-label">유럽 리그</div>
+          <div class="comp-chips" id="leagueChips"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="summary-bar">
+      <div class="summary-title" id="summaryTitle">로딩 중...</div>
+      <div class="summary-stats" id="summaryStats"></div>
+    </div>
+
+    <main id="resultsContainer"></main>
+  </div>
+
+  <!-- Match Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalCloseBtn" aria-label="닫기">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // 지원 리그 및 유럽대항전 목록 (ESPN Soccer API 슬러그)
+    const COMPETITIONS = [
+      { slug: "uefa.champions", name: "UEFA 챔피언스리그", short: "챔피언스리그 (UCL)", category: "uefa", flag: "🏆" },
+      { slug: "uefa.europa", name: "UEFA 유로파리그", short: "유로파리그 (UEL)", category: "uefa", flag: "🏆" },
+      { slug: "uefa.europa.conf", name: "UEFA 컨퍼런스리그", short: "컨퍼런스리그 (UECL)", category: "uefa", flag: "🏆" },
+      { slug: "eng.1", name: "잉글랜드 프리미어리그", short: "프리미어리그", category: "league", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+      { slug: "esp.1", name: "스페인 라리가", short: "라리가", category: "league", flag: "🇪🇸" },
+      { slug: "ger.1", name: "독일 분데스리가", short: "분데스리가", category: "league", flag: "🇩🇪" },
+      { slug: "ita.1", name: "이탈리아 세리에 A", short: "세리에 A", category: "league", flag: "🇮🇹" },
+      { slug: "fra.1", name: "프랑스 리그 1", short: "리그 1", category: "league", flag: "🇫🇷" },
+      { slug: "ned.1", name: "네덜란드 에레디비시", short: "에레디비시", category: "league", flag: "🇳🇱" },
+      { slug: "por.1", name: "포르투갈 프리메이라리가", short: "프리메이라리가", category: "league", flag: "🇵🇹" }
+    ];
+
+    // 2026-27 시즌 유럽 주요 리그/대항전 한국인 선수 이름 매핑 (정규화 이름 -> 한국어명)
+    const KOREAN_PLAYER_MAP = {
+      "leekangin": "이강인",
+      "kanginlee": "이강인",
+      "kimminjae": "김민재",
+      "minjaekim": "김민재",
+      "hwangheechan": "황희찬",
+      "heechanhwang": "황희찬",
+      "leejaesung": "이재성",
+      "jaesunglee": "이재성",
+      "seolyoungwoo": "설영우",
+      "youngwooseol": "설영우",
+      "jeongwooyoung": "정우영",
+      "wooyoungjeong": "정우영",
+      "wooyeongjeong": "정우영",
+      "jungwooyoung": "정우영",
+      "jenscastrop": "옌스 카스트로프",
+      "kimjisoo": "김지수",
+      "jisookim": "김지수",
+      "hwanginbeom": "황인범",
+      "inbeomhwang": "황인범",
+      "songminkyu": "송민규",
+      "minkyusong": "송민규",
+      "leehyeonju": "이현주",
+      "hyeonjulee": "이현주",
+      "leehyunju": "이현주",
+      "hyunjulee": "이현주",
+      "parksihoo": "박시후",
+      "sihoopark": "박시후",
+      "leehanbeom": "이한범",
+      "hanbeomlee": "이한범",
+      "choguesung": "조규성",
+      "guesungcho": "조규성",
+      "honghyunseok": "홍현석",
+      "hyunseokhong": "홍현석",
+      "yanghyunjun": "양현준",
+      "hyunjunyang": "양현준",
+      "kimminsu": "김민수",
+      "minsukim": "김민수",
+      "leekanghee": "이강희",
+      "kangheelee": "이강희",
+      "leetaeseok": "이태석",
+      "taeseoklee": "이태석",
+      "kimyegeon": "김예건",
+      "yegeonkim": "김예건",
+      "kangminwoo": "강민우",
+      "minwookang": "강민우",
+      "kimmyungjun": "김명준",
+      "myungjunkim": "김명준",
+      "sonheungmin": "손흥민",
+      "heungminson": "손흥민",
+      "yangminhyeok": "양민혁",
+      "minhyeokyang": "양민혁",
+      "yangminhyuk": "양민혁",
+      "baejunho": "배준호",
+      "junhobae": "배준호",
+      "paikseungho": "백승호",
+      "seunghopaik": "백승호",
+      "eomjisung": "엄지성",
+      "jisungeom": "엄지성",
+      "ohgyuhyeon": "오현규",
+      "ohhyeongyu": "오현규",
+      "hyeongyuoh": "오현규"
+    };
+
+    // 한국인 선수 소속 구단 힌트 (라인업 공개 전/명단 제외 파악용, 2026-27 시즌 기준)
+    const CLUB_KOREAN_HINTS = [
+      { keywords: ["atletico madrid"], exact: false, players: ["이강인"] },
+      { keywords: ["bayern munich"], exact: false, players: ["김민재"] },
+      { keywords: ["schalke 04", "schalke"], exact: false, players: ["황희찬"] },
+      { keywords: ["mainz"], exact: false, players: ["이재성"] },
+      { keywords: ["augsburg"], exact: false, players: ["설영우"] },
+      { keywords: ["union berlin"], exact: false, players: ["정우영"] },
+      { keywords: ["monchengladbach", "gladbach"], exact: false, players: ["옌스 카스트로프"] },
+      { keywords: ["brentford"], exact: false, players: ["김지수"] },
+      { keywords: ["porto"], exact: false, players: ["황인범"] },
+      { keywords: ["nacional"], exact: false, players: ["송민규"] },
+      { keywords: ["arouca"], exact: false, players: ["이현주", "박시후"] },
+      { keywords: ["club brugge"], exact: false, players: ["이한범"] },
+      { keywords: ["midtjylland"], exact: false, players: ["조규성", "홍현석"] },
+      { keywords: ["celtic"], exact: false, players: ["양현준"] },
+      { keywords: ["rangers", "rangers fc"], exact: true, players: ["김민수"] },
+      { keywords: ["austria wien", "austria vienna"], exact: false, players: ["이강희", "이태석"] },
+      { keywords: ["red star belgrade", "crvena zvezda"], exact: false, players: ["김예건"] },
+      { keywords: ["genk"], exact: false, players: ["강민우", "김명준"] }
+    ];
+
+    // 주요 클럽 한국어 병기 사전
+    const KO_TEAM_MAP = {
+      "Arsenal": "아스널",
+      "Aston Villa": "아스톤 빌라",
+      "Bournemouth": "본머스",
+      "Brentford": "브렌트포드",
+      "Brighton & Hove Albion": "브라이튼",
+      "Chelsea": "첼시",
+      "Crystal Palace": "크리스탈 팰리스",
+      "Everton": "에버턴",
+      "Fulham": "풀럼",
+      "Liverpool": "리버풀",
+      "Manchester City": "맨체스터 시티",
+      "Manchester United": "맨체스터 유나이티드",
+      "Newcastle United": "뉴캐슬",
+      "Nottingham Forest": "노팅엄 포레스트",
+      "Tottenham Hotspur": "토트넘",
+      "West Ham United": "웨스트햄",
+      "Wolverhampton Wanderers": "울버햄튼",
+      "Real Madrid": "레알 마드리드",
+      "Barcelona": "바르셀로나",
+      "Atlético Madrid": "아틀레티코 마드리드",
+      "Athletic Club": "아틀레틱 클루브",
+      "Real Sociedad": "레알 소시에다드",
+      "Villarreal": "비야레알",
+      "Real Betis": "레알 베티스",
+      "Sevilla": "세비야",
+      "Girona": "지로나",
+      "Valencia": "발렌시아",
+      "Bayern Munich": "바이에른 뮌헨",
+      "Borussia Dortmund": "도르트문트",
+      "Bayer Leverkusen": "레버쿠젠",
+      "RB Leipzig": "RB 라이프치히",
+      "VfB Stuttgart": "슈투트가르트",
+      "Eintracht Frankfurt": "프랑크푸르트",
+      "Schalke 04": "샬케 04",
+      "FC Schalke 04": "샬케 04",
+      "Mainz": "마인츠 05",
+      "FSV Mainz 05": "마인츠 05",
+      "1. FSV Mainz 05": "마인츠 05",
+      "FC Augsburg": "아우크스부르크",
+      "Augsburg": "아우크스부르크",
+      "Union Berlin": "우니온 베를린",
+      "1. FC Union Berlin": "우니온 베를린",
+      "Borussia Mönchengladbach": "묀헨글라트바흐",
+      "Inter Milan": "인테르 밀란",
+      "Internazionale": "인테르 밀란",
+      "AC Milan": "AC 밀란",
+      "Juventus": "유벤투스",
+      "Napoli": "나폴리",
+      "AS Roma": "AS 로마",
+      "Lazio": "라치오",
+      "Atalanta": "아탈란타",
+      "Fiorentina": "피오렌티나",
+      "Paris Saint-Germain": "파리 생제르맹",
+      "AS Monaco": "AS 모나코",
+      "Marseille": "마르세유",
+      "Lille": "릴",
+      "Lyon": "리옹",
+      "PSV Eindhoven": "PSV 에인트호번",
+      "Ajax": "아약스",
+      "Feyenoord": "페예노르트",
+      "Benfica": "벤피카",
+      "FC Porto": "FC 포르투",
+      "Porto": "FC 포르투",
+      "Sporting CP": "스포르팅 CP",
+      "Arouca": "아로우카",
+      "FC Arouca": "아로우카",
+      "CD Nacional": "나시오날",
+      "Celtic": "셀틱",
+      "Rangers": "레인저스",
+      "Club Brugge": "클뤼프 브뤼허",
+      "FC Midtjylland": "미트윌란",
+      "Midtjylland": "미트윌란",
+      "Austria Vienna": "아우스트리아 빈",
+      "FK Austria Wien": "아우스트리아 빈",
+      "Red Star Belgrade": "츠르베나 즈베즈다",
+      "KRC Genk": "헹크",
+      "Genk": "헹크",
+      "Galatasaray": "갈라타사라이"
+    };
+
+    const STAT_KO_MAP = {
+      "possessionPct": "점유율 (%)",
+      "totalShots": "전체 슈팅",
+      "shotsOnTarget": "유효 슈팅",
+      "wonCorners": "코너킥",
+      "foulsCommitted": "파울",
+      "yellowCards": "경고 (옐로카드)",
+      "redCards": "퇴장 (레드카드)",
+      "offsides": "오프사이드",
+      "saves": "선방"
+    };
+
+    // 상태 관리
+    const state = {
+      selectedDate: getTodayLocalString(), // 기본 세팅: 오늘 날짜
+      selectedLeague: "",                  // "" = 선택 안 함 (전체)
+      liveOnlyMode: false,                 // true = 현재 진행중인 경기만 보기
+      koreanOnlyMode: false,               // true = 한국인 선수가 있는 팀의 경기만 보기
+      searchQuery: "",
+      matchesByLeague: {},
+      scoreboardCache: new Map(),
+      summaryCache: new Map(),
+      isLoading: false
+    };
+
+    // DOM 참조
+    const dateGroup = document.getElementById("dateGroup");
+    const datePicker = document.getElementById("datePicker");
+    const prevDayBtn = document.getElementById("prevDayBtn");
+    const todayBtn = document.getElementById("todayBtn");
+    const nextDayBtn = document.getElementById("nextDayBtn");
+    const teamSearch = document.getElementById("teamSearch");
+    const korModeBtn = document.getElementById("korModeBtn");
+    const korModeBtnText = document.getElementById("korModeBtnText");
+    const liveModeBtn = document.getElementById("liveModeBtn");
+    const liveModeBtnText = document.getElementById("liveModeBtnText");
+    const uefaChips = document.getElementById("uefaChips");
+    const leagueChips = document.getElementById("leagueChips");
+    const resultsContainer = document.getElementById("resultsContainer");
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summaryStats = document.getElementById("summaryStats");
+    const apiStatusDot = document.getElementById("apiStatusDot");
+    const apiStatusText = document.getElementById("apiStatusText");
+    const tzPill = document.getElementById("tzPill");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const modalBody = document.getElementById("modalBody");
+
+    // 문자열 정규화 유틸
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function normalizePlayerKey(name) {
+      return normalizeText(name).replace(/[^a-z]/g, "");
+    }
+
+    // 날짜 유틸
+    function getTodayLocalString() {
+      return formatLocalDate(new Date());
+    }
+
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function shiftDate(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays, 12, 0, 0);
+      return formatLocalDate(dt);
+    }
+
+    function toCompactDate(dateStr) {
+      return dateStr.replaceAll("-", "");
+    }
+
+    function formatKoreanDateHeader(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+      return `${y}년 ${m}월 ${d}일 (${weekdays[dt.getDay()]})`;
+    }
+
+    function formatKickoffTime(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleTimeString("ko-KR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getTeamDisplay(teamObj) {
+      const rawName = teamObj?.displayName || teamObj?.shortDisplayName || teamObj?.name || "TBD";
+      const koName = KO_TEAM_MAP[rawName];
+      return {
+        label: koName || rawName,
+        rawName,
+        searchText: `${rawName} ${koName || ""} ${teamObj?.abbreviation || ""}`.toLowerCase()
+      };
+    }
+
+    // 팀명으로 한국인 소속 힌트 조회
+    function getClubKoreanHints(rawTeamName) {
+      const norm = normalizeText(rawTeamName);
+      if (!norm) return [];
+      const found = [];
+      CLUB_KOREAN_HINTS.forEach((entry) => {
+        const matched = entry.keywords.some((kw) => (entry.exact ? norm === kw : norm.includes(kw)));
+        if (matched) {
+          entry.players.forEach((p) => {
+            if (!found.includes(p)) found.push(p);
+          });
+        }
+      });
+      return found;
+    }
+
+    // 초기화
+    function init() {
+      const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || "로컬 시간";
+      tzPill.textContent = `🕒 ${tzName} 기준`;
+
+      datePicker.value = state.selectedDate;
+      renderCompetitionChips();
+      bindEvents();
+      loadCurrentView();
+    }
+
+    function renderCompetitionChips() {
+      uefaChips.innerHTML = "";
+      leagueChips.innerHTML = "";
+
+      COMPETITIONS.forEach((comp) => {
+        const btn = document.createElement("button");
+        btn.className = `chip ${comp.category === "uefa" ? "uefa" : ""}`;
+        btn.dataset.league = comp.slug;
+        btn.innerHTML = `<span>${comp.flag}</span><span>${escapeHtml(comp.short)}</span>`;
+        if (comp.category === "uefa") {
+          uefaChips.appendChild(btn);
+        } else {
+          leagueChips.appendChild(btn);
+        }
+      });
+
+      syncActiveChips();
+    }
+
+    function syncActiveChips() {
+      document.querySelectorAll(".chip[data-league]").forEach((chip) => {
+        const slug = chip.dataset.league;
+        chip.classList.toggle("active", slug === state.selectedLeague);
+      });
+    }
+
+    function syncModeButtonsUI() {
+      liveModeBtn.classList.toggle("active", state.liveOnlyMode);
+      liveModeBtn.setAttribute("aria-pressed", String(state.liveOnlyMode));
+      liveModeBtnText.textContent = state.liveOnlyMode ? "진행중인 경기 보는 중" : "현재 진행중인 경기";
+      dateGroup.classList.toggle("dimmed", state.liveOnlyMode);
+
+      korModeBtn.classList.toggle("active", state.koreanOnlyMode);
+      korModeBtn.setAttribute("aria-pressed", String(state.koreanOnlyMode));
+      korModeBtnText.textContent = state.koreanOnlyMode ? "한국인 경기만 보는 중" : "한국인 선수 경기";
+    }
+
+    function exitLiveModeAndLoadDate(newDate) {
+      state.liveOnlyMode = false;
+      state.selectedDate = newDate;
+      datePicker.value = newDate;
+      syncModeButtonsUI();
+      loadCurrentView();
+    }
+
+    function bindEvents() {
+      datePicker.addEventListener("change", (e) => {
+        if (!e.target.value) return;
+        exitLiveModeAndLoadDate(e.target.value);
+      });
+
+      prevDayBtn.addEventListener("click", () => {
+        exitLiveModeAndLoadDate(shiftDate(state.selectedDate, -1));
+      });
+
+      todayBtn.addEventListener("click", () => {
+        exitLiveModeAndLoadDate(getTodayLocalString());
+      });
+
+      nextDayBtn.addEventListener("click", () => {
+        exitLiveModeAndLoadDate(shiftDate(state.selectedDate, 1));
+      });
+
+      // 한국인 선수 경기 보기 토글
+      korModeBtn.addEventListener("click", () => {
+        state.koreanOnlyMode = !state.koreanOnlyMode;
+        syncModeButtonsUI();
+        renderMatches();
+        if (state.koreanOnlyMode) {
+          enrichMatchesWithSummaries(state.liveOnlyMode);
+        }
+      });
+
+      // 현재 진행중인 경기 보기 토글
+      liveModeBtn.addEventListener("click", () => {
+        state.liveOnlyMode = !state.liveOnlyMode;
+        syncModeButtonsUI();
+        loadCurrentView();
+      });
+
+      // 리그/유럽대항전 선택
+      document.querySelector(".comp-section").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip[data-league]");
+        if (!chip) return;
+        const clicked = chip.dataset.league;
+        if (clicked === "") {
+          state.selectedLeague = "";
+        } else {
+          state.selectedLeague = state.selectedLeague === clicked ? "" : clicked;
+        }
+        syncActiveChips();
+        loadCurrentView();
+      });
+
+      teamSearch.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value.trim().toLowerCase();
+        renderMatches();
+      });
+
+      modalCloseBtn.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+    }
+
+    function setApiStatus(type, text) {
+      apiStatusDot.className = "dot" + (type === "loading" ? " loading" : type === "error" ? " error" : "");
+      apiStatusText.textContent = text;
+    }
+
+    // ESPN 스코어보드 단일 날짜 호출
+    async function fetchScoreboardDay(slug, compactDate, bypassCache = false) {
+      const cacheKey = `${slug}_${compactDate}`;
+      if (!bypassCache && state.scoreboardCache.has(cacheKey)) {
+        return state.scoreboardCache.get(cacheKey);
+      }
+      const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${compactDate}&limit=100`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const events = Array.isArray(data.events) ? data.events : [];
+      state.scoreboardCache.set(cacheKey, events);
+      return events;
+    }
+
+    // KST 날짜 기준 경기를 빠짐없이 가져오기 위해 전날/당일 버킷을 조회 후 로컬 날짜로 필터링
+    async function fetchLeagueEventsForLocalDate(slug, localDateStr) {
+      const prevCompact = toCompactDate(shiftDate(localDateStr, -1));
+      const currCompact = toCompactDate(localDateStr);
+
+      const [prevRes, currRes] = await Promise.allSettled([
+        fetchScoreboardDay(slug, prevCompact, false),
+        fetchScoreboardDay(slug, currCompact, false)
+      ]);
+
+      if (prevRes.status === "rejected" && currRes.status === "rejected") {
+        throw prevRes.reason;
+      }
+
+      const mergedMap = new Map();
+      [prevRes, currRes].forEach((r) => {
+        if (r.status === "fulfilled") {
+          r.value.forEach((ev) => mergedMap.set(ev.id, ev));
+        }
+      });
+
+      const filtered = [];
+      mergedMap.forEach((ev) => {
+        if (ev.date && formatLocalDate(new Date(ev.date)) === localDateStr) {
+          filtered.push(ev);
+        }
+      });
+
+      filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+      return filtered;
+    }
+
+    // 현재 진행중(LIVE)인 모든 경기 조회
+    async function fetchLiveEventsForLeague(slug) {
+      const todayStr = getTodayLocalString();
+      const prevCompact = toCompactDate(shiftDate(todayStr, -1));
+      const currCompact = toCompactDate(todayStr);
+
+      const [prevRes, currRes] = await Promise.allSettled([
+        fetchScoreboardDay(slug, prevCompact, true),
+        fetchScoreboardDay(slug, currCompact, true)
+      ]);
+
+      if (prevRes.status === "rejected" && currRes.status === "rejected") {
+        throw prevRes.reason;
+      }
+
+      const mergedMap = new Map();
+      [prevRes, currRes].forEach((r) => {
+        if (r.status === "fulfilled") {
+          r.value.forEach((ev) => mergedMap.set(ev.id, ev));
+        }
+      });
+
+      const liveOnly = [];
+      mergedMap.forEach((ev) => {
+        const comp = ev.competitions?.[0] || {};
+        const stateCode = comp.status?.type?.state || ev.status?.type?.state;
+        if (stateCode === "in") {
+          liveOnly.push(ev);
+        }
+      });
+
+      liveOnly.sort((a, b) => new Date(a.date) - new Date(b.date));
+      return liveOnly;
+    }
+
+    async function loadCurrentView() {
+      state.isLoading = true;
+      setApiStatus("loading", state.liveOnlyMode ? "진행중인 경기 찾는 중..." : "경기 결과 불러오는 중...");
+      renderLoading();
+
+      const targetCompetitions = state.selectedLeague
+        ? COMPETITIONS.filter((c) => c.slug === state.selectedLeague)
+        : COMPETITIONS;
+
+      const results = await Promise.allSettled(
+        targetCompetitions.map(async (comp) => {
+          const events = state.liveOnlyMode
+            ? await fetchLiveEventsForLeague(comp.slug)
+            : await fetchLeagueEventsForLocalDate(comp.slug, state.selectedDate);
+          return { comp, events };
+        })
+      );
+
+      let successCount = 0;
+      const newMatchesByLeague = {};
+
+      results.forEach((res) => {
+        if (res.status === "fulfilled") {
+          successCount++;
+          const { comp, events } = res.value;
+          newMatchesByLeague[comp.slug] = events.map((ev) => normalizeMatch(ev, comp));
+        }
+      });
+
+      state.matchesByLeague = newMatchesByLeague;
+      state.isLoading = false;
+
+      if (successCount === 0) {
+        setApiStatus("error", "데이터 연결 실패");
+        renderError();
+        return;
+      }
+
+      const nowTime = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+      setApiStatus("ok", `실시간 연동 완료 (${nowTime})`);
+      renderMatches();
+
+      // 득점자 보강 + 한국인 선수 소속 팀 선발/벤치 정보 조회
+      enrichMatchesWithSummaries(state.liveOnlyMode);
+    }
+
+    function normalizeMatch(event, compMeta) {
+      const comp = event.competitions?.[0] || {};
+      const competitors = comp.competitors || [];
+      const home = competitors.find((c) => c.homeAway === "home") || competitors[0] || {};
+      const away = competitors.find((c) => c.homeAway === "away") || competitors[1] || {};
+
+      const statusObj = comp.status || event.status || {};
+      const statusType = statusObj.type || {};
+      const stateCode = statusType.state || "pre"; // "pre", "in", "post"
+
+      const homeScore = home.score !== undefined ? Number(home.score) : null;
+      const awayScore = away.score !== undefined ? Number(away.score) : null;
+      const scorers = extractScorersFromDetails(comp.details || [], home.id, away.id);
+
+      const homeInfo = getTeamDisplay(home.team);
+      const awayInfo = getTeamDisplay(away.team);
+
+      const homeHintPlayers = getClubKoreanHints(homeInfo.rawName);
+      const awayHintPlayers = getClubKoreanHints(awayInfo.rawName);
+
+      // 초기 힌트 상태 (라인업 summary 로딩 전)
+      const initialKoreanEntries = [
+        ...homeHintPlayers.map((koName) => ({
+          name: koName,
+          teamLabel: homeInfo.label,
+          side: "home",
+          status: "pending" // 라인업 확인 중 / 발표 전
+        })),
+        ...awayHintPlayers.map((koName) => ({
+          name: koName,
+          teamLabel: awayInfo.label,
+          side: "away",
+          status: "pending"
+        }))
+      ];
+
+      return {
+        id: event.id,
+        leagueSlug: compMeta.slug,
+        leagueMeta: compMeta,
+        dateIso: event.date,
+        venue: comp.venue?.fullName || "",
+        stateCode,
+        statusDetail: statusType.shortDetail || statusType.description || "",
+        statusCompleted: Boolean(statusType.completed),
+        clock: statusObj.displayClock || "",
+        home: {
+          id: home.id,
+          ...homeInfo,
+          logo: home.team?.logo || "",
+          abbr: home.team?.abbreviation || "",
+          score: homeScore,
+          shootoutScore: home.shootoutScore,
+          winner: Boolean(home.winner),
+          hintPlayers: homeHintPlayers
+        },
+        away: {
+          id: away.id,
+          ...awayInfo,
+          logo: away.team?.logo || "",
+          abbr: away.team?.abbreviation || "",
+          score: awayScore,
+          shootoutScore: away.shootoutScore,
+          winner: Boolean(away.winner),
+          hintPlayers: awayHintPlayers
+        },
+        scorers,
+        hasKoreanClubHint: homeHintPlayers.length > 0 || awayHintPlayers.length > 0,
+        koreanLineups: initialKoreanEntries,
+        lineupResolved: false,
+        needsSummaryEnrich:
+          stateCode !== "pre" &&
+          (homeScore || 0) + (awayScore || 0) > 0 &&
+          scorers.home.length + scorers.away.length === 0
+      };
+    }
+
+    function extractScorersFromDetails(details, homeId, awayId) {
+      const result = { home: [], away: [] };
+      if (!Array.isArray(details)) return result;
+
+      details.forEach((d) => {
+        if (!d.scoringPlay) return;
+        const minute = d.clock?.displayValue || "";
+        const athlete = d.athletesInvolved?.[0]?.displayName || d.athletesInvolved?.[0]?.shortName || "득점";
+        const isPenalty = Boolean(d.penaltyKick);
+        const isOwnGoal = Boolean(d.ownGoal);
+        const teamId = String(d.team?.id || "");
+
+        const entry = { player: athlete, minute, isPenalty, isOwnGoal };
+        if (teamId === String(homeId)) {
+          result.home.push(entry);
+        } else if (teamId === String(awayId)) {
+          result.away.push(entry);
+        }
+      });
+
+      return result;
+    }
+
+    function extractScorersFromSummary(summaryData, homeId, awayId) {
+      const result = { home: [], away: [] };
+      const keyEvents = summaryData?.keyEvents;
+      if (!Array.isArray(keyEvents)) return result;
+
+      keyEvents.forEach((ev) => {
+        const typeText = (ev.type?.text || "").toLowerCase();
+        const isGoal = ev.scoringPlay === true || (typeText.includes("goal") && !typeText.includes("disallowed"));
+        if (!isGoal || typeText.includes("shootout")) return;
+
+        const player = ev.participants?.[0]?.athlete?.displayName || "득점";
+        const minute = ev.clock?.displayValue || "";
+        const isPenalty = typeText.includes("penalty");
+        const isOwnGoal = typeText.includes("own goal");
+        const teamId = String(ev.team?.id || "");
+
+        const entry = { player, minute, isPenalty, isOwnGoal };
+        if (teamId === String(homeId)) {
+          result.home.push(entry);
+        } else if (teamId === String(awayId)) {
+          result.away.push(entry);
+        }
+      });
+
+      return result;
+    }
+
+    // summary.rosters에서 한국인 선수의 선발/벤치/교체출전 여부 추출
+    function extractKoreanLineupsFromSummary(summaryData, match) {
+      const rosters = Array.isArray(summaryData?.rosters) ? summaryData.rosters : [];
+      const hasRosterData = rosters.some((r) => Array.isArray(r.roster) && r.roster.length > 0);
+
+      if (!hasRosterData) {
+        return { resolved: false, entries: match.koreanLineups };
+      }
+
+      // 교체 투입된 선수 ID 집합 추출 (keyEvents 기반 보조 확인)
+      const subbedInIds = new Set();
+      const keyEvents = Array.isArray(summaryData?.keyEvents) ? summaryData.keyEvents : [];
+      keyEvents.forEach((ev) => {
+        const typeText = (ev.type?.text || "").toLowerCase();
+        if (typeText.includes("substitution") && Array.isArray(ev.participants)) {
+          // 보통 첫 번째 또는 type.text에 따라 교체 인 선수 ID가 포함됨
+          ev.participants.forEach((part) => {
+            if (part?.athlete?.id) subbedInIds.add(String(part.athlete.id));
+          });
+        }
+      });
+
+      const entries = [];
+      const detectedNamesBySide = { home: new Set(), away: new Set() };
+
+      rosters.forEach((teamRoster) => {
+        const rosterTeamId = String(teamRoster.team?.id || "");
+        const side = rosterTeamId === String(match.home.id) ? "home" : "away";
+        const teamLabel = side === "home" ? match.home.label : match.away.label;
+
+        (teamRoster.roster || []).forEach((item) => {
+          const athlete = item.athlete || {};
+          const rawPlayerName = athlete.displayName || athlete.fullName || athlete.shortName || "";
+          const normKey = normalizePlayerKey(rawPlayerName);
+          const mappedKoName = KOREAN_PLAYER_MAP[normKey];
+
+          // 국적 필드 보조 확인
+          const citizenship = normalizeText(athlete.citizenship || athlete.flag?.alt || "");
+          const isKorCitizen =
+            (citizenship.includes("south korea") || citizenship.includes("korea republic")) &&
+            !citizenship.includes("north") &&
+            !citizenship.includes("dpr");
+
+          if (!mappedKoName && !isKorCitizen) return;
+
+          const displayName = mappedKoName || rawPlayerName;
+          detectedNamesBySide[side].add(displayName);
+
+          let status = "bench";
+          if (item.starter === true) {
+            status = "starter";
+          } else if (item.subbedIn === true || (athlete.id && subbedInIds.has(String(athlete.id)) && !item.starter)) {
+            status = "subin";
+          }
+
+          entries.push({
+            name: displayName,
+            teamLabel,
+            side,
+            status
+          });
+        });
+      });
+
+      // 구단 힌트에는 있는데 공개된 라인업 로스터에 없는 선수는 '명단 제외'로 표시
+      const addExcludedFromHints = (hintPlayers, side, teamLabel) => {
+        hintPlayers.forEach((koName) => {
+          if (!detectedNamesBySide[side].has(koName)) {
+            entries.push({
+              name: koName,
+              teamLabel,
+              side,
+              status: "out"
+            });
+          }
+        });
+      };
+
+      addExcludedFromHints(match.home.hintPlayers, "home", match.home.label);
+      addExcludedFromHints(match.away.hintPlayers, "away", match.away.label);
+
+      return { resolved: true, entries };
+    }
+
+    async function fetchMatchSummary(leagueSlug, eventId, bypassCache = false) {
+      const key = `${leagueSlug}_${eventId}`;
+      if (!bypassCache && state.summaryCache.has(key)) {
+        return state.summaryCache.get(key);
+      }
+      const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${leagueSlug}/summary?event=${eventId}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      state.summaryCache.set(key, data);
+      return data;
+    }
+
+    // 득점자 정보 누락 경기 + 한국인 선수 소속팀 경기 라인업 보강
+    async function enrichMatchesWithSummaries(bypassCache = false) {
+      const targets = [];
+      Object.values(state.matchesByLeague).forEach((list) => {
+        list.forEach((m) => {
+          if (m.needsSummaryEnrich || (m.hasKoreanClubHint && !m.lineupResolved)) {
+            targets.push(m);
+          }
+        });
+      });
+      if (targets.length === 0) return;
+
+      const slice = targets.slice(0, 18);
+      let updated = false;
+
+      await Promise.allSettled(
+        slice.map(async (m) => {
+          const data = await fetchMatchSummary(m.leagueSlug, m.id, bypassCache || m.stateCode === "in");
+
+          if (m.needsSummaryEnrich) {
+            const extracted = extractScorersFromSummary(data, m.home.id, m.away.id);
+            if (extracted.home.length + extracted.away.length > 0) {
+              m.scorers = extracted;
+              m.needsSummaryEnrich = false;
+              updated = true;
+            }
+          }
+
+          const lineupRes = extractKoreanLineupsFromSummary(data, m);
+          if (lineupRes.resolved || lineupRes.entries.length > 0) {
+            m.koreanLineups = lineupRes.entries;
+            m.lineupResolved = lineupRes.resolved;
+            updated = true;
+          }
+        })
+      );
+
+      if (updated) {
+        renderMatches();
+      }
+    }
+
+    function renderLoading() {
+      const compName = state.selectedLeague
+        ? COMPETITIONS.find((c) => c.slug === state.selectedLeague)?.name
+        : "전체 유럽 리그 · 유럽대항전";
+
+      const parts = [];
+      if (state.liveOnlyMode) parts.push(`<span class="badge-live">🔴 LIVE</span> 현재 진행중인 경기`);
+      else parts.push(formatKoreanDateHeader(state.selectedDate));
+      if (state.koreanOnlyMode) parts.push(`<span class="badge-kor">🇰🇷 한국인 선수</span>`);
+      parts.push(`<span class="badge-comp">${escapeHtml(compName)}</span>`);
+
+      summaryTitle.innerHTML = parts.join(" ");
+      summaryStats.innerHTML = "";
+      resultsContainer.innerHTML = `
+        <div class="skeleton-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      `;
+    }
+
+    function renderError() {
+      resultsContainer.innerHTML = `
+        <div class="state-box">
+          <div class="icon">📡</div>
+          <h3>경기 데이터를 불러오지 못했습니다</h3>
+          <p>네트워크 상태를 확인하거나 잠시 후 다시 시도해 주세요.</p>
+          <button class="btn primary" onclick="loadCurrentView()">다시 불러오기</button>
+        </div>
+      `;
+    }
+
+    function matchHasKoreanPlayer(m) {
+      return m.hasKoreanClubHint || (Array.isArray(m.koreanLineups) && m.koreanLineups.length > 0);
+    }
+
+    function renderMatches() {
+      const selectedComp = COMPETITIONS.find((c) => c.slug === state.selectedLeague);
+      const compLabel = selectedComp ? selectedComp.name : "전체 유럽 리그 · 유럽대항전";
+
+      const titleParts = [];
+      if (state.liveOnlyMode) {
+        titleParts.push(`<span class="badge-live">🔴 LIVE</span> 현재 진행중인 경기`);
+      } else {
+        titleParts.push(formatKoreanDateHeader(state.selectedDate));
+      }
+      if (state.koreanOnlyMode) {
+        titleParts.push(`<span class="badge-kor">🇰🇷 한국인 선수 경기</span>`);
+      }
+      titleParts.push(`<span class="badge-comp">${escapeHtml(compLabel)}</span>`);
+      summaryTitle.innerHTML = titleParts.join(" ");
+
+      const groupsToShow = [];
+      let totalMatches = 0;
+      let liveCount = 0;
+      let totalGoals = 0;
+
+      COMPETITIONS.forEach((comp) => {
+        if (state.selectedLeague && comp.slug !== state.selectedLeague) return;
+        const rawList = state.matchesByLeague[comp.slug] || [];
+
+        const filtered = rawList.filter((m) => {
+          if (state.liveOnlyMode && m.stateCode !== "in") return false;
+          if (state.koreanOnlyMode && !matchHasKoreanPlayer(m)) return false;
+          if (state.searchQuery) {
+            const korNames = (m.koreanLineups || []).map((k) => k.name).join(" ");
+            const matchText = `${m.home.searchText} ${m.away.searchText} ${korNames}`.toLowerCase();
+            if (!matchText.includes(state.searchQuery)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length > 0) {
+          groupsToShow.push({ comp, matches: filtered });
+          totalMatches += filtered.length;
+          filtered.forEach((m) => {
+            if (m.stateCode === "in") liveCount++;
+            if (m.stateCode !== "pre") {
+              totalGoals += (m.home.score || 0) + (m.away.score || 0);
+            }
+          });
+        }
+      });
+
+      summaryStats.innerHTML = `
+        <span>총 <strong>${totalMatches}</strong>경기</span>
+        ${liveCount > 0 ? `<span>진행중 <strong style="color:#fca5a5">${liveCount}</strong></span>` : ""}
+        <span>총 득점 <strong>${totalGoals}</strong>골</span>
+        ${state.liveOnlyMode ? `<button class="btn btn-mini" id="refreshLiveBtn">🔄 새로고침</button>` : ""}
+      `;
+      document.getElementById("refreshLiveBtn")?.addEventListener("click", () => loadCurrentView());
+
+      if (groupsToShow.length === 0) {
+        if (state.koreanOnlyMode) {
+          resultsContainer.innerHTML = `
+            <div class="state-box">
+              <div class="icon">🇰🇷</div>
+              <h3>조건에 맞는 한국인 선수 경기가 없습니다</h3>
+              <p>${state.liveOnlyMode
+                ? "현재 진행중인 경기 중 한국인 선수가 속한 팀의 경기가 없습니다."
+                : `${formatKoreanDateHeader(state.selectedDate)}에는 한국인 선수가 속한 팀의 경기가 없습니다.`}</p>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                ${!state.liveOnlyMode ? `<button class="btn" id="emptyKorPrevBtn">◀ 어제 경기 확인</button>` : ""}
+                <button class="btn primary" id="emptyKorOffBtn">전체 경기 보기</button>
+                ${!state.liveOnlyMode ? `<button class="btn" id="emptyKorNextBtn">내일 경기 확인 ▶</button>` : ""}
+              </div>
+            </div>
+          `;
+          document.getElementById("emptyKorPrevBtn")?.addEventListener("click", () => prevDayBtn.click());
+          document.getElementById("emptyKorNextBtn")?.addEventListener("click", () => nextDayBtn.click());
+          document.getElementById("emptyKorOffBtn")?.addEventListener("click", () => {
+            state.koreanOnlyMode = false;
+            syncModeButtonsUI();
+            renderMatches();
+          });
+          return;
+        }
+
+        if (state.liveOnlyMode) {
+          resultsContainer.innerHTML = `
+            <div class="state-box">
+              <div class="icon">⏱️</div>
+              <h3>현재 진행중인 경기가 없습니다</h3>
+              <p>${state.searchQuery ? "검색어와 일치하는 진행중 경기가 없습니다." : "지금 이 시각 진행중인 유럽 리그 및 유럽대항전 경기가 없습니다."}</p>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn" id="emptyLiveRefreshBtn">🔄 다시 확인하기</button>
+                <button class="btn primary" id="emptyBackTodayBtn">📅 오늘 전체 일정 보기</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("emptyLiveRefreshBtn")?.addEventListener("click", () => loadCurrentView());
+          document.getElementById("emptyBackTodayBtn")?.addEventListener("click", () => {
+            exitLiveModeAndLoadDate(getTodayLocalString());
+          });
+          return;
+        }
+
+        const msg = state.searchQuery
+          ? "검색어와 일치하는 경기가 없습니다."
+          : `${formatKoreanDateHeader(state.selectedDate)}에는 예정되거나 종료된 경기가 없습니다.`;
+        resultsContainer.innerHTML = `
+          <div class="state-box">
+            <div class="icon">🏟️</div>
+            <h3>표시할 경기가 없습니다</h3>
+            <p>${escapeHtml(msg)}</p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn" id="emptyPrevBtn">◀ 어제 경기 보기</button>
+              <button class="btn primary" id="emptyNextBtn">내일 경기 보기 ▶</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("emptyPrevBtn")?.addEventListener("click", () => prevDayBtn.click());
+        document.getElementById("emptyNextBtn")?.addEventListener("click", () => nextDayBtn.click());
+        return;
+      }
+
+      resultsContainer.innerHTML = groupsToShow
+        .map(({ comp, matches }) => {
+          const isUefa = comp.category === "uefa";
+          return `
+            <section class="league-group">
+              <div class="league-header">
+                <div class="league-header-left">
+                  <span class="league-badge ${isUefa ? "uefa" : ""}">${isUefa ? "유럽대항전" : "리그"}</span>
+                  <span class="league-name">${comp.flag} ${escapeHtml(comp.name)}</span>
+                </div>
+                <span class="league-count">${matches.length}경기</span>
+              </div>
+              <div class="matches-grid">
+                ${matches.map(renderMatchCard).join("")}
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+
+      resultsContainer.querySelectorAll(".match-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const slug = card.dataset.slug;
+          const id = card.dataset.id;
+          const match = (state.matchesByLeague[slug] || []).find((m) => String(m.id) === String(id));
+          if (match) openMatchModal(match);
+        });
+      });
+    }
+
+    function getStatusBadgeHtml(m) {
+      const sd = (m.statusDetail || "").toLowerCase();
+      if (sd.includes("postponed") || sd.includes("canceled") || sd.includes("suspended")) {
+        return `<span class="status-badge postponed">연기/중단</span>`;
+      }
+      if (m.stateCode === "in") {
+        const label = m.statusDetail === "Halftime" || m.statusDetail === "HT" ? "하프타임 (HT)" : `LIVE ${escapeHtml(m.clock || m.statusDetail)}`;
+        return `<span class="status-badge live">${label}</span>`;
+      }
+      if (m.stateCode === "post") {
+        const extra = sd.includes("aet") ? " (연장)" : sd.includes("pen") ? " (승부차기)" : "";
+        return `<span class="status-badge ft">경기 종료${extra}</span>`;
+      }
+      return `<span class="status-badge pre">예정 · ${formatKickoffTime(m.dateIso)}</span>`;
+    }
+
+    function renderTeamLogo(team) {
+      if (team.logo) {
+        return `<img class="team-logo" src="${escapeHtml(team.logo)}" alt="${escapeHtml(team.label)}" loading="lazy" />`;
+      }
+      return `<div class="team-fallback">${escapeHtml((team.abbr || team.label).slice(0, 3))}</div>`;
+    }
+
+    function renderLineupBadge(status, matchStateCode) {
+      if (status === "starter") {
+        return `<span class="lineup-badge starter">선발</span>`;
+      }
+      if (status === "subin") {
+        return `<span class="lineup-badge subin">벤치 (교체출전)</span>`;
+      }
+      if (status === "bench") {
+        return `<span class="lineup-badge bench">${matchStateCode === "post" ? "벤치 (미출전)" : "벤치"}</span>`;
+      }
+      if (status === "out") {
+        return `<span class="lineup-badge out">명단 제외</span>`;
+      }
+      return `<span class="lineup-badge pending">${matchStateCode === "pre" ? "라인업 발표 전" : "명단 확인 중"}</span>`;
+    }
+
+    function renderKoreanBoxHtml(m) {
+      const list = m.koreanLineups || [];
+      if (list.length === 0) return "";
+
+      return `
+        <div class="korean-box">
+          <div class="korean-box-header">🇰🇷 한국인 선수 출전 정보</div>
+          <div class="korean-list">
+            ${list
+              .map(
+                (p) => `
+                <div class="korean-pill">
+                  <span class="korean-player-name">${escapeHtml(p.name)}</span>
+                  <span class="korean-team-tag">${escapeHtml(p.teamLabel)}</span>
+                  ${renderLineupBadge(p.status, m.stateCode)}
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScorerEntry(s, align) {
+      const tag = s.isOwnGoal
+        ? `<span class="scorer-tag og">자책골</span>`
+        : s.isPenalty
+          ? `<span class="scorer-tag">PK</span>`
+          : "";
+      const minHtml = s.minute ? `<span class="scorer-min">${escapeHtml(s.minute)}</span>` : "";
+      const nameHtml = `<span class="scorer-name">${escapeHtml(s.player)}</span>`;
+
+      if (align === "home") {
+        return `<div class="scorer-item">${tag}${nameHtml}${minHtml}</div>`;
+      }
+      return `<div class="scorer-item">${minHtml}${nameHtml}${tag}</div>`;
+    }
+
+    function renderMatchCard(m) {
+      const isFinishedOrLive = m.stateCode !== "pre";
+      const homeClass = m.stateCode === "post" ? (m.home.winner ? "winner" : m.away.winner ? "loser" : "") : "";
+      const awayClass = m.stateCode === "post" ? (m.away.winner ? "winner" : m.home.winner ? "loser" : "") : "";
+
+      const hasPk = m.home.shootoutScore !== undefined && m.away.shootoutScore !== undefined;
+      const pkHtml = hasPk
+        ? `<div class="score-pk">PK ${m.home.shootoutScore} - ${m.away.shootoutScore}</div>`
+        : "";
+
+      const scoreHtml = isFinishedOrLive
+        ? `<div class="score-main">${m.home.score ?? 0} : ${m.away.score ?? 0}</div>${pkHtml}`
+        : `<div class="score-main vs">VS</div>`;
+
+      const koreanBoxHtml = renderKoreanBoxHtml(m);
+
+      let bottomHtml = "";
+      if (m.stateCode === "pre") {
+        bottomHtml = `<div class="no-goals">${m.venue ? `📍 ${escapeHtml(m.venue)} · ` : ""}킥오프 ${formatKickoffTime(m.dateIso)} (클릭하여 상세 보기)</div>`;
+      } else {
+        const homeScorers = m.scorers.home;
+        const awayScorers = m.scorers.away;
+        if (homeScorers.length === 0 && awayScorers.length === 0) {
+          const totalGoals = (m.home.score || 0) + (m.away.score || 0);
+          bottomHtml = totalGoals === 0
+            ? `<div class="no-goals">득점 없음 (0 - 0)</div>`
+            : `<div class="no-goals">득점자 상세 정보를 불러오는 중... (클릭하여 확인)</div>`;
+        } else {
+          bottomHtml = `
+            <div class="scorers-box">
+              <div class="scorers-col home">
+                ${homeScorers.map((s) => renderScorerEntry(s, "home")).join("")}
+              </div>
+              <div class="scorers-center">⚽</div>
+              <div class="scorers-col away">
+                ${awayScorers.map((s) => renderScorerEntry(s, "away")).join("")}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const hasKor = matchHasKoreanPlayer(m);
+
+      return `
+        <article class="match-card ${hasKor ? "has-korean" : ""}" data-slug="${escapeHtml(m.leagueSlug)}" data-id="${escapeHtml(m.id)}">
+          <div class="match-top">
+            ${getStatusBadgeHtml(m)}
+            <span>${formatKickoffTime(m.dateIso)}${m.venue ? ` · ${escapeHtml(m.venue)}` : ""}</span>
+          </div>
+          <div class="match-scoreboard">
+            <div class="team home ${homeClass}">
+              <span class="team-name" title="${escapeHtml(m.home.rawName)}">${escapeHtml(m.home.label)}</span>
+              ${renderTeamLogo(m.home)}
+            </div>
+            <div class="score-box">${scoreHtml}</div>
+            <div class="team away ${awayClass}">
+              ${renderTeamLogo(m.away)}
+              <span class="team-name" title="${escapeHtml(m.away.rawName)}">${escapeHtml(m.away.label)}</span>
+            </div>
+          </div>
+          ${koreanBoxHtml}
+          ${bottomHtml}
+        </article>
+      `;
+    }
+
+    // 상세 모달 열기
+    async function openMatchModal(match) {
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+
+      const scoreText = match.stateCode === "pre" ? "VS" : `${match.home.score ?? 0} : ${match.away.score ?? 0}`;
+      const matchDateStr = formatLocalDate(new Date(match.dateIso));
+      modalBody.innerHTML = `
+        <div class="modal-league">${match.leagueMeta.flag} ${escapeHtml(match.leagueMeta.name)} · ${formatKoreanDateHeader(matchDateStr)} ${formatKickoffTime(match.dateIso)}</div>
+        <div class="modal-header-score">
+          <div class="match-scoreboard">
+            <div class="team home">
+              <span class="team-name">${escapeHtml(match.home.label)}</span>
+              ${renderTeamLogo(match.home)}
+            </div>
+            <div class="score-box">
+              <div class="score-main">${scoreText}</div>
+            </div>
+            <div class="team away">
+              ${renderTeamLogo(match.away)}
+              <span class="team-name">${escapeHtml(match.away.label)}</span>
+            </div>
+          </div>
+          <div style="text-align:center; margin-top:10px;">${getStatusBadgeHtml(match)}</div>
+        </div>
+        <div style="text-align:center; padding: 24px; color: var(--text-muted);">상세 경기 기록을 불러오는 중...</div>
+      `;
+
+      try {
+        const data = await fetchMatchSummary(match.leagueSlug, match.id, match.stateCode === "in");
+        const lineupRes = extractKoreanLineupsFromSummary(data, match);
+        if (lineupRes.resolved || lineupRes.entries.length > 0) {
+          match.koreanLineups = lineupRes.entries;
+          match.lineupResolved = lineupRes.resolved;
+          renderMatches();
+        }
+        renderModalDetails(match, data);
+      } catch (err) {
+        renderModalDetails(match, null);
+      }
+    }
+
+    function renderModalDetails(match, data) {
+      const scoreText = match.stateCode === "pre" ? "VS" : `${match.home.score ?? 0} : ${match.away.score ?? 0}`;
+      const matchDateStr = formatLocalDate(new Date(match.dateIso));
+      const headerHtml = `
+        <div class="modal-league">${match.leagueMeta.flag} ${escapeHtml(match.leagueMeta.name)} · ${formatKoreanDateHeader(matchDateStr)} ${formatKickoffTime(match.dateIso)}</div>
+        <div class="modal-header-score">
+          <div class="match-scoreboard">
+            <div class="team home">
+              <span class="team-name">${escapeHtml(match.home.label)}</span>
+              ${renderTeamLogo(match.home)}
+            </div>
+            <div class="score-box">
+              <div class="score-main">${scoreText}</div>
+            </div>
+            <div class="team away">
+              ${renderTeamLogo(match.away)}
+              <span class="team-name">${escapeHtml(match.away.label)}</span>
+            </div>
+          </div>
+          <div style="text-align:center; margin-top:10px;">
+            ${getStatusBadgeHtml(match)}
+            ${match.venue ? `<span style="font-size:0.78rem; color:var(--text-muted); margin-left:8px;">📍 ${escapeHtml(match.venue)}</span>` : ""}
+          </div>
+        </div>
+      `;
+
+      const korModalHtml = match.koreanLineups?.length
+        ? `<div style="margin-bottom:18px;">${renderKoreanBoxHtml(match)}</div>`
+        : "";
+
+      let eventsHtml = "";
+      const keyEvents = Array.isArray(data?.keyEvents) ? data.keyEvents : [];
+      const notableEvents = keyEvents.filter((ev) => {
+        const t = (ev.type?.text || "").toLowerCase();
+        return ev.scoringPlay === true || t.includes("goal") || t.includes("red card");
+      });
+
+      if (notableEvents.length > 0) {
+        eventsHtml = `
+          <div class="modal-section-title">주요 이벤트 (득점 · 퇴장)</div>
+          <div class="timeline-list">
+            ${notableEvents
+              .map((ev) => {
+                const t = (ev.type?.text || "").toLowerCase();
+                const isRed = t.includes("red card");
+                const isOg = t.includes("own goal");
+                const isPk = t.includes("penalty");
+                const icon = isRed ? "🟥" : "⚽";
+                const min = ev.clock?.displayValue || "-";
+                const player = ev.participants?.[0]?.athlete?.displayName || ev.shortText || ev.text || "이벤트";
+                const tag = isRed ? "(퇴장)" : isOg ? "(자책골)" : isPk ? "(PK)" : "";
+                const teamRaw = ev.team?.displayName || "";
+                const teamLabel = KO_TEAM_MAP[teamRaw] || teamRaw;
+
+                return `
+                  <div class="timeline-item">
+                    <span class="timeline-min">${escapeHtml(min)}</span>
+                    <span>${icon}</span>
+                    <strong>${escapeHtml(player)}</strong>
+                    ${tag ? `<span class="scorer-tag ${isOg || isRed ? "og" : ""}">${tag}</span>` : ""}
+                    <span class="timeline-team">${escapeHtml(teamLabel)}</span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+      } else {
+        eventsHtml = `
+          <div class="modal-section-title">주요 이벤트</div>
+          <div class="timeline-list">
+            <div class="timeline-item" style="justify-content:center; color:var(--text-muted);">
+              ${match.stateCode === "pre" ? "아직 경기가 시작되지 않았습니다." : "등록된 득점 또는 퇴장 이벤트가 없습니다."}
+            </div>
+          </div>
+        `;
+      }
+
+      let statsHtml = "";
+      const teamsStats = data?.boxscore?.teams;
+      if (Array.isArray(teamsStats) && teamsStats.length === 2) {
+        const homeStatObj = teamsStats.find((t) => String(t.team?.id) === String(match.home.id)) || teamsStats[0];
+        const awayStatObj = teamsStats.find((t) => String(t.team?.id) === String(match.away.id)) || teamsStats[1];
+
+        const mapStats = (arr) => {
+          const map = {};
+          (arr || []).forEach((s) => { map[s.name] = s.displayValue; });
+          return map;
+        };
+
+        const hMap = mapStats(homeStatObj.statistics);
+        const aMap = mapStats(awayStatObj.statistics);
+
+        const rows = Object.keys(STAT_KO_MAP)
+          .filter((key) => hMap[key] !== undefined && aMap[key] !== undefined)
+          .map((key) => {
+            const hVal = parseFloat(hMap[key]) || 0;
+            const aVal = parseFloat(aMap[key]) || 0;
+            const total = hVal + aVal;
+            const hPct = total > 0 ? (hVal / total) * 100 : 50;
+            const aPct = total > 0 ? (aVal / total) * 100 : 50;
+
+            return `
+              <div class="stat-row">
+                <div class="stat-labels">
+                  <span>${escapeHtml(hMap[key])}</span>
+                  <span style="color:var(--text-muted)">${STAT_KO_MAP[key]}</span>
+                  <span>${escapeHtml(aMap[key])}</span>
+                </div>
+                <div class="stat-bar">
+                  <div class="stat-bar-home" style="width:${hPct}%"></div>
+                  <div class="stat-bar-away" style="width:${aPct}%"></div>
+                </div>
+              </div>
+            `;
+          });
+
+        if (rows.length > 0) {
+          statsHtml = `
+            <div class="modal-section-title">경기 기록 통계</div>
+            <div class="stats-list">${rows.join("")}</div>
+          `;
+        }
+      }
+
+      modalBody.innerHTML = headerHtml + korModalHtml + eventsHtml + statsHtml;
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    init();
+  </script>
+</body>
+</html>
